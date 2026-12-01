@@ -59,10 +59,12 @@ class DbMiddleware(BaseMiddleware):
     async def __call__(self, handler, event, data):
         row_id = self.resolve(data["bot"])
         if row_id is None:
+            log.warning("Обновление для неизвестного бота %s — пропущено", data["bot"].id)
             return None
         async with SessionLocal() as session:
             cfg = await session.get(BotRow, row_id)
             if cfg is None:
+                log.warning("Бот %s не найден в базе — обновление пропущено", row_id)
                 return None
             data["session"], data["cfg"] = session, cfg
             return await handler(event, data)
@@ -78,15 +80,22 @@ class BotManager:
         self.scheduler: AsyncIOScheduler | None = None
 
     # ---------- жизненный цикл ----------
-    async def start(self) -> None:
+    def _ensure_dp(self) -> None:
         if self.dp is None:
             self.dp = Dispatcher()
             self.dp.update.outer_middleware(DbMiddleware(lambda bot: self.tg_to_row.get(bot.id)))
             self.dp.include_router(handlers_menu.router)
             self.dp.include_router(handlers_booking.router)
             self.dp.errors.register(on_error)
+
+    async def start(self) -> None:
+        self._ensure_dp()
         async with SessionLocal() as s:
-            rows = (await s.execute(select(BotRow).where(BotRow.is_published.is_(True)))).scalars().all()
+            all_rows = (await s.execute(select(BotRow))).scalars().all()
+            rows = [r for r in all_rows if r.is_published]
+        log.info("В базе ботов: %s, опубликовано: %s (база: %s)", len(all_rows), len(rows), settings.database_url)
+        if all_rows and not rows:
+            log.warning("Ни один бот не опубликован: откройте кабинет -> Мои боты -> бот -> «Опубликовать»")
         for row in rows:
             await self.sync(row)
         self.scheduler = AsyncIOScheduler()
@@ -114,19 +123,25 @@ class BotManager:
 
     def state(self, row_id: int) -> str:
         if not self.is_running(row_id):
-            return "Остановлен"
+            return self.status.get(row_id, "Остановлен")
         return self.status.get(row_id, "Запускается…")
 
     async def sync(self, row: BotRow) -> None:
         """Приводит работу бота в соответствие с настройками: токен задан и опубликован -> запущен."""
         await self.stop(row.id)
+        if not row.is_published:
+            return
+        self._ensure_dp()
         token = decrypt(row.token_encrypted)
-        if not (token and row.is_published) or self.dp is None:
+        if not token:
+            self.status[row.id] = "Токен не расшифровать (сменился SECRET_KEY) — вставьте токен заново и сохраните"
+            log.error("Бот %s: токен не расшифрован. Вставьте токен заново в кабинете.", row.id)
             return
         bot = make_bot(token)
         self.bots[row.id] = bot
         self.tg_to_row[bot.id] = row.id
         self.status[row.id] = "Запускается…"
+        log.info("Бот %s (@id %s) запускается", row.id, bot.id)
         self.tasks[row.id] = asyncio.create_task(self._poll(bot, row.id), name=f"bot-{row.id}")
 
     async def stop(self, row_id: int) -> None:
@@ -181,6 +196,7 @@ class BotManager:
                 continue
             for update in updates:
                 offset = update.update_id + 1
+                log.info("Бот %s: получено обновление %s", row_id, update.update_id)
                 try:
                     await self.dp.feed_update(bot, update)
                 except Exception:  # noqa: BLE001

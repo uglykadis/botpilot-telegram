@@ -5,6 +5,36 @@ if not "%~1"=="inner" (
 )
 chcp 65001 >nul
 cd /d "%~dp0"
+
+set ADMIN_EMAIL=
+set ADMIN_PASSWORD=
+set COMPANY_NAME=
+set BOT_TOKEN=
+set OWNER_CHAT_ID=
+
+if not exist local.settings.bat goto askdata
+call local.settings.bat
+echo Saved data found:  email = %ADMIN_EMAIL%   company = %COMPANY_NAME%
+set USESAVED=
+set /p "USESAVED=Use saved data? Press Enter = yes, type n = enter new data: "
+if /i "%USESAVED%"=="n" goto askdata
+goto dataready
+
+:askdata
+echo.
+echo ---- Enter your data (it is saved in local.settings.bat on this PC only) ----
+set /p "ADMIN_EMAIL=Cabinet email: "
+set /p "ADMIN_PASSWORD=Cabinet password (8+ characters): "
+set /p "COMPANY_NAME=Company name: "
+set /p "BOT_TOKEN=Bot token from BotFather: "
+set /p "OWNER_CHAT_ID=Your Telegram id (send /myid to the bot, or press Enter to skip): "
+> local.settings.bat echo set "ADMIN_EMAIL=%ADMIN_EMAIL%"
+>> local.settings.bat echo set "ADMIN_PASSWORD=%ADMIN_PASSWORD%"
+>> local.settings.bat echo set "COMPANY_NAME=%COMPANY_NAME%"
+>> local.settings.bat echo set "BOT_TOKEN=%BOT_TOKEN%"
+>> local.settings.bat echo set "OWNER_CHAT_ID=%OWNER_CHAT_ID%"
+
+:dataready
 echo Folder: %CD%
 echo.
 

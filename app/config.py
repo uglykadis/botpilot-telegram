@@ -53,6 +53,9 @@ class Settings:
     demo_plans: bool = field(default_factory=lambda: _env("DEMO_PLANS", "1") != "0")
     public_url: str = field(default_factory=lambda: _env("PUBLIC_URL", "").rstrip("/"))
     proxy_url: str = field(default_factory=lambda: _env("PROXY_URL", ""))
+    admin_email: str = field(default_factory=lambda: _env("ADMIN_EMAIL", ""))
+    admin_password: str = field(default_factory=lambda: _env("ADMIN_PASSWORD", ""))
+    company_name: str = field(default_factory=lambda: _env("COMPANY_NAME", "Моя компания"))
     bot_id: int | None = field(default_factory=lambda: int(_env("BOT_ID", "0")) or None)
 
     def validate(self) -> None:

@@ -81,9 +81,14 @@ async def bots_create(request: Request, csrf: str = Form(""), title: str = Form(
     await session.flush()
     if demo:
         await fill_demo(session, p.company_id, row.id)
+    if enc:  # токен указан — сразу запускаем, чтобы бот отвечал без лишних кнопок
+        row.is_published = True
     await session.commit()
+    if enc:
+        await manager.sync(row)
     await log_event(session, p.company_id, "panel", f"Создан бот «{title}»")
-    return redirect(f"/app/bots/{row.id}", msg=warn or "Бот создан. Настройте его и нажмите «Опубликовать».")
+    return redirect(f"/app/bots/{row.id}", msg=warn or ("Бот создан и запущен. Напишите ему /start в Telegram." if enc
+                                                          else "Бот создан. Вставьте токен и нажмите «Опубликовать»."))
 
 
 @router.get("/{bot_id}")

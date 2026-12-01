@@ -25,7 +25,14 @@ FRONTEND = Path(__file__).parent / "frontend"
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings.validate()
-    await init_models()  # создаёт недостающие таблицы (безопасно при повторном запуске); миграции Alembic — в планах
+    await init_models()
+    from app.services.bootstrap import sync_from_env
+
+    try:
+        await sync_from_env()
+    except Exception:  # noqa: BLE001 — сайт должен стартовать даже при ошибке в настройках
+        log.exception("Не удалось применить настройки из start.bat")
+    # создаёт недостающие таблицы (безопасно при повторном запуске); миграции Alembic — в планах
     if settings.run_bot:
         from app.bot.manager import manager
 
