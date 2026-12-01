@@ -1,0 +1,53 @@
+{% extends "panel_base.html" %}
+{% block title %}Аналитика{% endblock %}
+{% block body %}
+<div class="phead">
+  <div><h1>Аналитика</h1><p>Показатели за последние {{ period }} дней</p></div>
+  <div class="tabs" style="margin:0"><a class="{{ 'on' if period == 7 else '' }}" href="/app/analytics?period=7">Неделя</a><a class="{{ 'on' if period == 30 else '' }}" href="/app/analytics?period=30">Месяц</a></div>
+</div>
+
+<div class="stats4">
+  <div class="stat2"><small>Новые клиенты</small><b>{{ data.new_clients }}</b><span>всего {{ data.clients_total }}</span></div>
+  <div class="stat2"><small>Записи</small><b>{{ data.bookings }}</b><span>всего {{ data.bookings_total }}</span></div>
+  <div class="stat2"><small>Заказы</small><b>{{ data.orders }}</b><span>всего {{ data.orders_total }}</span></div>
+  <div class="stat2"><small>Выручка</small><b>{{ data.revenue | price }}</b><span>заказы + выполненные записи</span></div>
+</div>
+
+<div class="panel-card">
+  <h2>Динамика заявок</h2>
+  {% if data.bookings or data.orders %}
+  <div class="bars {{ 'tight' if period == 30 else '' }}" role="img" aria-label="График заявок">
+    {% for d in data.series %}
+    <div class="bar"><div class="col"><i class="b" style="height:{{ d.h_b }}%" title="{{ d.date }}: записей {{ d.bookings }}"></i><i class="o" style="height:{{ d.h_o }}%" title="{{ d.date }}: заказов {{ d.orders }}"></i></div>{% if period == 7 or loop.index0 % 5 == 0 %}<small>{{ d.label }}</small>{% else %}<small>&nbsp;</small>{% endif %}</div>
+    {% endfor %}
+  </div>
+  <div class="legend"><span><i style="background:var(--accent)"></i>Записи</span><span><i style="background:var(--accent2)"></i>Заказы</span></div>
+  {% else %}
+  <div class="empty"><b>За этот период заявок не было</b>График появится, когда клиенты начнут записываться и заказывать.</div>
+  {% endif %}
+</div>
+
+{% if plan.analytics == 'advanced' %}
+<div class="two even">
+  <div class="panel-card">
+    <h2>Популярные позиции</h2>
+    {% for t in data.top_items %}
+    <div class="event"><div class="ic">{{ loop.index }}</div><div>{{ t.title }}<small>{{ t.count }} шт./записей</small></div></div>
+    {% else %}<div class="empty">Данных пока нет</div>{% endfor %}
+  </div>
+  <div class="panel-card">
+    <h2>Качество записи</h2>
+    <dl class="kv">
+      <dt>Подтверждено</dt><dd>{{ data.confirmed }} ({{ data.confirm_rate }}%)</dd>
+      <dt>Отменено</dt><dd>{{ data.cancelled }}</dd>
+      <dt>Действий в боте</dt><dd>{{ data.events }}</dd>
+    </dl>
+  </div>
+</div>
+{% else %}
+<div class="panel-card lock" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+  <div><b>Расширенная аналитика</b><div style="color:var(--muted);font-size:14px">Популярные позиции, доля подтверждений и отмен — на тарифах BUSINESS и PRO.</div></div>
+  <a class="btn primary" href="/app/subscription">Тарифы</a>
+</div>
+{% endif %}
+{% endblock %}

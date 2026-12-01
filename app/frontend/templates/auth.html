@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Вход' if mode == 'login' else 'Регистрация' }} — BotPilot</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/panel.css">
+</head>
+<body>
+<div class="authwrap"><div class="authbox">
+  <a class="logo" href="/"><i>✈</i>BotPilot</a>
+  <div class="panel-card">
+    <h1>{{ 'Вход в кабинет' if mode == 'login' else 'Создать аккаунт' }}</h1>
+    {% if err %}<div class="flash bad" role="alert">{{ err }}</div>{% endif %}
+    <form class="f" method="post" action="/{{ mode }}">
+      {% if mode == 'register' %}
+      <label>Название компании<input name="company_name" value="{{ company_name }}" required minlength="2" maxlength="120" autocomplete="organization"></label>
+      {% endif %}
+      <label>Email<input name="email" type="email" value="{{ email }}" required autocomplete="email"></label>
+      <label>Пароль{% if mode == 'register' %} (от 8 символов){% endif %}<input name="password" type="password" required minlength="{{ 8 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"></label>
+      <button class="btn primary" type="submit">{{ 'Войти' if mode == 'login' else 'Начать бесплатно' }}</button>
+    </form>
+  </div>
+  <p class="alt">
+    {% if mode == 'login' %}Нет аккаунта? <a href="/register">Зарегистрироваться</a>{% else %}Уже есть аккаунт? <a href="/login">Войти</a>{% endif %}
+  </p>
+</div></div>
+</body>
+</html>

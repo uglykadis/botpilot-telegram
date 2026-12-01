@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Кабинет{% endblock %} — BotPilot</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/panel.css">
+</head>
+<body class="panel">
+<aside class="pside">
+  <a class="logo" href="/app"><i>✈</i>BotPilot</a>
+  <nav aria-label="Основное меню">
+    {% for href, label, icon in nav %}
+    <a href="{{ href }}" class="{{ 'on' if active == href else '' }}"><span>{{ icon }}</span>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="who">
+    <b>{{ company.name }}</b>
+    <span class="pill">{{ plan.title }}</span> · {{ role_ru[role] }}<br>
+    <a href="/logout" style="color:#b9a8ff">Выйти</a>
+  </div>
+</aside>
+<main class="pmain">
+  {% if msg %}<div class="flash ok" role="status">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="flash bad" role="alert">{{ err }}</div>{% endif %}
+  {% block body %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

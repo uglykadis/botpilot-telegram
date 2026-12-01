@@ -1,0 +1,20 @@
+{% extends "panel_base.html" %}
+{% block title %}Клиенты{% endblock %}
+{% block body %}
+<div class="phead">
+  <div><h1>Клиенты</h1><p>Все, кто написал вашему боту</p></div>
+  <form class="inl" method="get" action="/app/clients"><input name="q" value="{{ q }}" placeholder="Поиск по имени или телефону"><button class="btn sm" type="submit">Найти</button></form>
+</div>
+<div class="panel-card tscroll">
+  {% if clients %}
+  <table class="t">
+    <tr><th>Имя</th><th>Телефон</th><th>Записей</th><th>Заказов</th><th>С нами с</th></tr>
+    {% for c in clients %}
+    <tr><td><b>{{ c.name or 'Без имени' }}</b></td><td>{{ c.phone or '—' }}</td><td>{{ b_n.get(c.id, 0) }}</td><td>{{ o_n.get(c.id, 0) }}</td><td>{{ c.created_at | utc_dt }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty"><b>{{ 'Ничего не найдено' if q else 'Клиентов пока нет' }}</b>{{ '' if q else 'Они появятся, когда первый человек нажмёт /start в вашем боте.' }}</div>
+  {% endif %}
+</div>
+{% endblock %}

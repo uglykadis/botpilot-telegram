@@ -1,0 +1,44 @@
+{% extends "panel_base.html" %}
+{% block title %}Подписка{% endblock %}
+{% block body %}
+{% set mb_limit = current.max_media_mb %}
+<div class="phead"><div><h1>Подписка</h1><p>Текущий тариф: <span class="pill ok">{{ current.title }}</span></p></div></div>
+
+<div class="panel-card">
+  <h2>Использование</h2>
+  <dl class="kv">
+    <dt>Боты</dt><dd>{{ usage.bots }} из {{ current.max_bots }}</dd>
+    <dt>Сотрудники</dt><dd>{{ usage.staff }} из {{ current.max_staff }}</dd>
+    <dt>Хранилище</dt><dd>{{ usage.used | mb }} из {{ mb_limit }} МБ</dd>
+    <dt>Галерея</dt><dd>{{ 'включена' if current.gallery else 'недоступна' }}</dd>
+    <dt>Видео</dt><dd>{{ 'включено' if current.video else 'недоступно' }}</dd>
+    <dt>Аналитика</dt><dd>{{ 'расширенная' if current.analytics == 'advanced' else 'базовая' }}</dd>
+  </dl>
+</div>
+
+<div class="plans3">
+  {% for p in plans.values() %}
+  <div class="plan {{ 'cur' if p.code == current.code else '' }} {{ 'hot' if p.code == 'business' else '' }}">
+    <b>{{ p.title }}</b>
+    <div class="p">{{ p.price_rub | price if p.price_rub else '0 ₽' }} <small>/ мес (DEMO)</small></div>
+    <ul>
+      <li>{{ p.max_bots }} {{ 'бот' if p.max_bots == 1 else 'бота' }}</li>
+      <li>Сотрудников: до {{ p.max_staff }}</li>
+      <li>Хранилище: {{ p.max_media_mb }} МБ</li>
+      <li>Аналитика: {{ 'расширенная' if p.analytics == 'advanced' else 'базовая' }}</li>
+      {% if p.gallery %}<li>Галерея фотографий</li>{% endif %}
+      {% if p.video %}<li>Видео в каталоге</li>{% endif %}
+      {% if p.multi_business %}<li>Несколько направлений бизнеса</li>{% endif %}
+      {% if p.priority_support %}<li>Приоритетная поддержка</li>{% endif %}
+    </ul>
+    {% if p.code == current.code %}
+      <span class="btn" style="cursor:default">Ваш тариф</span>
+    {% elif is_owner %}
+      <form method="post" action="/app/subscription/change"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="plan_code" value="{{ p.code }}">
+        <button class="btn {{ 'primary' if p.code == 'business' else '' }}" type="submit" style="width:100%">{{ 'Включить (DEMO)' if demo_plans else 'Оплата скоро' }}</button></form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+<p class="note">DEMO-режим: тариф переключается без оплаты, чтобы вы могли проверить ограничения. Онлайн-оплата будет подключена через официального платёжного провайдера после тестирования.</p>
+{% endblock %}

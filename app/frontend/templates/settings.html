@@ -1,0 +1,50 @@
+{% extends "panel_base.html" %}
+{% block title %}Настройки{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>Настройки</h1><p>Компания, команда и безопасность</p></div></div>
+
+<div class="two even">
+  <div>
+    <form class="panel-card f" method="post" action="/app/settings/company">
+      <h2>Компания</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Название<input name="name" value="{{ company.name }}" required minlength="2" maxlength="120" {{ '' if is_owner else 'readonly' }}></label>
+      {% if is_owner %}<div class="actions"><button class="btn primary" type="submit">Сохранить</button></div>{% endif %}
+    </form>
+    <form class="panel-card f" method="post" action="/app/settings/password">
+      <h2>Смена пароля</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <small class="h">Вы вошли как {{ me.email }}</small>
+      <label>Текущий пароль<input type="password" name="old_password" required autocomplete="current-password"></label>
+      <label>Новый пароль (от 8 символов)<input type="password" name="new_password" required minlength="8" autocomplete="new-password"></label>
+      <div class="actions"><button class="btn primary" type="submit">Изменить пароль</button></div>
+    </form>
+  </div>
+
+  <div>
+    <div class="panel-card tscroll">
+      <h2>Команда ({{ staff | length }} из {{ plan.max_staff }})</h2>
+      <table class="t">
+        <tr><th>Email</th><th>Роль</th><th></th></tr>
+        {% for u in staff %}
+        <tr><td>{{ u.email }}</td><td>{{ role_ru[u.role] }}</td>
+          <td style="text-align:right">{% if is_owner and u.role != 'owner' %}<form method="post" action="/app/settings/staff/{{ u.id }}/remove" onsubmit="return confirm('Закрыть доступ сотруднику?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm danger" type="submit">Закрыть доступ</button></form>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% if is_owner %}
+    <form class="panel-card f" method="post" action="/app/settings/staff/add">
+      <h2>Добавить сотрудника</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if staff | length >= plan.max_staff %}<div class="flash bad" style="margin:0">Лимит тарифа {{ plan.title }} исчерпан. <a href="/app/subscription" style="color:#fca5a5;text-decoration:underline">Сменить тариф</a></div>{% endif %}
+      <label>Email<input type="email" name="email" required></label>
+      <label>Временный пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+      <label>Роль
+        <select name="role"><option value="staff">Сотрудник — записи, заказы, клиенты</option><option value="manager">Менеджер — ещё боты, каталог, медиа</option></select>
+      </label>
+      <div class="actions"><button class="btn primary" type="submit">Добавить</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

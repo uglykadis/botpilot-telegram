@@ -1,0 +1,134 @@
+{% extends "panel_base.html" %}
+{% block title %}{{ bot.title }}{% endblock %}
+{% block body %}
+<div class="phead">
+  <div>
+    <h1>{{ bot.title }}</h1>
+    <p>Конструктор бота · <span class="pill {{ 'ok' if state == 'Работает' else ('warn' if bot.is_published else '') }}">{{ state }}</span></p>
+  </div>
+  <div class="actions">
+    {% if can_edit %}
+      {% if bot.is_published %}
+      <form method="post" action="/app/bots/{{ bot.id }}/stop"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">⏸ Остановить</button></form>
+      {% else %}
+      <form method="post" action="/app/bots/{{ bot.id }}/publish"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn primary" type="submit">🚀 Опубликовать</button></form>
+      {% endif %}
+    {% endif %}
+    <a class="btn" href="/app/bots">← К списку</a>
+  </div>
+</div>
+
+<div class="two">
+  <div>
+    <form class="panel-card f" method="post" action="/app/bots/{{ bot.id }}/save">
+      <h2>Внешний вид и контакты</h2>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Название бота<input id="f-title" name="title" value="{{ bot.title }}" required minlength="2" maxlength="120"></label>
+      <label>Приветственное сообщение<textarea id="f-welcome" name="welcome_text" maxlength="1000">{{ bot.welcome_text }}</textarea></label>
+      <label>О компании<textarea name="description" maxlength="2000">{{ bot.description }}</textarea></label>
+      <div class="row">
+        <label>Телефон<input id="f-phone" name="phone" value="{{ bot.phone }}" maxlength="40"></label>
+        <label>Адрес<input id="f-address" name="address" value="{{ bot.address }}" maxlength="255"></label>
+      </div>
+      <label>Часы работы (задают время записи)
+        <input id="f-hours" name="work_hours" value="{{ bot.work_hours }}" maxlength="255" placeholder="Ежедневно 10:00–20:00">
+        <small class="h">Сейчас слоты записи: {{ slots }}. Формат: «10:00–20:00».</small>
+      </label>
+      <h2 style="margin-top:8px">Уведомления и подключение</h2>
+      <label>Telegram id владельца (сюда приходят заявки)
+        <input name="owner_chat_id" value="{{ bot.owner_chat_id or '' }}" inputmode="numeric" placeholder="Напишите вашему боту /myid">
+      </label>
+      <label>Токен бота {% if has_token %}<span class="pill ok">сохранён</span>{% endif %}
+        <input name="token" autocomplete="off" spellcheck="false" placeholder="{{ 'Оставьте пустым, чтобы не менять' if has_token else '123456789:AA…' }}">
+      </label>
+      {% if can_edit %}<div class="actions"><button class="btn primary" type="submit">Сохранить</button></div>{% endif %}
+    </form>
+
+    {% if can_edit and bot.owner_chat_id %}
+    <form class="panel-card" method="post" action="/app/bots/{{ bot.id }}/test" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><b>Проверка уведомлений</b><div style="color:var(--muted);font-size:13px">Отправит тестовое сообщение владельцу в Telegram</div></div>
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" type="submit">Отправить тест</button>
+    </form>
+    {% endif %}
+
+    <div class="panel-card">
+      <h2>Mini App (веб-версия внутри Telegram)</h2>
+      {% if miniapp %}
+      <p><span class="pill ok">Включено</span> В боте появилась кнопка «🌐 Открыть приложение», а кнопка меню чата открывает каталог и запись.</p>
+      <p style="margin-top:10px;font-size:13px;color:var(--muted)">Адрес: <code>{{ miniapp }}</code><br>Бот должен быть опубликован. После смены адреса в <code>.env</code> перезапустите <b>start.bat</b>.</p>
+      {% else %}
+      <p><span class="pill warn">Не подключено</span> Mini App работает только по публичному HTTPS-адресу.</p>
+      <ol style="margin:10px 0 0 18px;font-size:13px;color:var(--muted);display:grid;gap:4px">
+        <li>Запустите <b>tunnel.bat</b> — он выдаст адрес вида https://….trycloudflare.com</li>
+        <li>Впишите его в файл <code>.env</code>: <code>PUBLIC_URL=https://…</code></li>
+        <li>Перезапустите <b>start.bat</b> и опубликуйте бота</li>
+      </ol>
+      {% endif %}
+    </div>
+
+    <div class="panel-card">
+      <h2>Разделы каталога</h2>
+      {% for c in cats %}
+      <form class="inl" method="post" action="/app/bots/categories/{{ c.id }}/rename" style="margin-bottom:8px">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="title" value="{{ c.title }}" required maxlength="120" {{ '' if can_edit else 'readonly' }}>
+        {% if can_edit %}<button class="btn sm" type="submit">Переименовать</button>
+        <button class="btn sm danger" type="submit" formaction="/app/bots/categories/{{ c.id }}/delete" onclick="return confirm('Удалить раздел? Позиции останутся без раздела.')">Удалить</button>{% endif %}
+      </form>
+      {% else %}
+      <p style="color:var(--muted);margin-bottom:12px">Разделов пока нет. Без разделов бот сразу показывает список позиций.</p>
+      {% endfor %}
+      {% if can_edit %}
+      <form class="inl" method="post" action="/app/bots/{{ bot.id }}/categories/add" style="margin-top:10px">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="title" placeholder="Новый раздел, например «Стрижки»" required maxlength="120">
+        <button class="btn sm primary" type="submit">Добавить</button>
+      </form>
+      {% endif %}
+      <p style="margin-top:14px;font-size:13px;color:var(--muted)">Услуги и товары — в разделе <a href="/app/items?bot={{ bot.id }}" style="color:#b9a8ff">«Товары и услуги»</a>, фото и видео — в <a href="/app/media" style="color:#b9a8ff">«Медиа»</a>.</p>
+    </div>
+
+    {% if can_edit %}
+    <form class="panel-card" method="post" action="/app/bots/{{ bot.id }}/delete" onsubmit="return confirm('Удалить бота со всеми разделами, позициями и клиентами? Это необратимо.')">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn danger" type="submit">Удалить бота</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <aside class="tgprev" aria-label="Предпросмотр бота">
+    <div class="phone"><div class="screen">
+      <div class="tg-head"><div class="avatar">🤖</div><div><b id="p-name">{{ bot.title }}</b><small>бот · предпросмотр</small></div></div>
+      <div class="chat">
+        <div class="msg bot"><b id="p-title">{{ bot.title }}</b>{{ '\n\n' }}<span id="p-welcome">{{ bot.welcome_text }}</span></div>
+        <div class="kbr"><span>🛍 Каталог</span><span>📅 Запись</span><span>🖼 Галерея</span><span>ℹ️ О компании</span><span>📍 Контакты</span><span>💬 Поддержка</span></div>
+        {% if items %}
+        <div class="msg me">🛍 Каталог</div>
+        {% for it in items %}
+        <div class="pc"><i>{{ '📅' if it.kind == 'service' else '🛍' }}</i><div><b>{{ it.title }}</b><br>{{ it.price | price }}</div></div>
+        {% endfor %}
+        {% endif %}
+        <div class="msg me">📍 Контакты</div>
+        <div class="msg bot"><b>Контакты</b>{{ '\n' }}📞 <span id="p-phone">{{ bot.phone or 'Телефон не указан' }}</span>{{ '\n' }}📍 <span id="p-address">{{ bot.address or 'Адрес не указан' }}</span>{{ '\n' }}🕒 <span id="p-hours">{{ bot.work_hours or 'Часы работы не указаны' }}</span></div>
+      </div>
+    </div></div>
+    <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:10px">Предпросмотр обновляется по мере ввода</p>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var map = [["f-title", ["p-name", "p-title"], ""], ["f-welcome", ["p-welcome"], "Добро пожаловать!"],
+             ["f-phone", ["p-phone"], "Телефон не указан"], ["f-address", ["p-address"], "Адрес не указан"],
+             ["f-hours", ["p-hours"], "Часы работы не указаны"]];
+  map.forEach(function (m) {
+    var input = document.getElementById(m[0]);
+    if (!input) return;
+    input.addEventListener("input", function () {
+      m[1].forEach(function (id) { document.getElementById(id).textContent = input.value.trim() || m[2]; });
+    });
+  });
+})();
+</script>
+{% endblock %}

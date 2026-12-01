@@ -1,0 +1,42 @@
+{% extends "panel_base.html" %}
+{% block title %}Мои боты{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>Мои боты</h1><p>Тариф {{ plan.title }}: ботов до {{ plan.max_bots }}</p></div></div>
+
+{% if bots %}
+<div class="panel-card tscroll">
+  <table class="t">
+    <tr><th>Бот</th><th>Статус</th><th>Токен</th><th></th></tr>
+    {% for b in bots %}
+    <tr>
+      <td><b>{{ b.title }}</b></td>
+      <td>
+        {% set s = states[b.id] %}
+        <span class="pill {{ 'ok' if s == 'Работает' else ('warn' if b.is_published else '') }}">{{ s }}</span>
+      </td>
+      <td>{{ 'сохранён' if b.token_encrypted else 'не задан' }}</td>
+      <td style="text-align:right"><a class="btn sm" href="/app/bots/{{ b.id }}">Настроить</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if can_edit %}
+<div class="panel-card" style="max-width:640px">
+  <h2>Создать бота</h2>
+  <form class="f" method="post" action="/app/bots/create">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Название<input name="title" required minlength="2" maxlength="120" placeholder="Например, Барбершоп «Борода»"></label>
+    <label>Токен от @BotFather
+      <input name="token" autocomplete="off" placeholder="123456789:AA…" spellcheck="false">
+      <small class="h">Откройте @BotFather в Telegram → /newbot → скопируйте токен. Можно добавить позже. Токен хранится в зашифрованном виде.</small>
+    </label>
+    <label style="display:flex;gap:10px;align-items:center;flex-direction:row"><input type="checkbox" name="demo" value="1"> Заполнить DEMO-каталогом (услуги и товары барбершопа)</label>
+    <button class="btn primary" type="submit">Создать бота</button>
+  </form>
+</div>
+{% else %}
+<div class="panel-card empty"><b>Нет доступа</b>Создавать ботов могут владелец и менеджер.</div>
+{% endif %}
+{% endblock %}

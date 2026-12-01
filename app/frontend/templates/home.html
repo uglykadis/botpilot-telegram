@@ -1,0 +1,53 @@
+{% extends "panel_base.html" %}
+{% block title %}Главная{% endblock %}
+{% block body %}
+<div class="phead">
+  <div><h1>Главная</h1><p>Сводка по компании «{{ company.name }}»</p></div>
+  <a class="btn primary" href="/app/bots">🤖 Мои боты</a>
+</div>
+
+<div class="stats4">
+  <div class="stat2"><small>Клиенты</small><b>{{ week.clients_total }}</b><span>+{{ week.new_clients }} за неделю</span></div>
+  <div class="stat2"><small>Записи</small><b>{{ week.bookings_total }}</b><span>+{{ week.bookings }} за неделю</span></div>
+  <div class="stat2"><small>Заказы</small><b>{{ week.orders_total }}</b><span>+{{ week.orders }} за неделю</span></div>
+  <div class="stat2"><small>Активность бота</small><b>{{ week.events }}</b><span>действий за неделю</span></div>
+</div>
+
+<div class="two">
+  <div class="panel-card">
+    <h2>Заявки за 7 дней</h2>
+    {% if week.bookings or week.orders %}
+    <div class="bars" role="img" aria-label="График заявок за неделю">
+      {% for d in week.series %}
+      <div class="bar"><div class="col"><i class="b" style="height:{{ d.h_b }}%" title="Записи: {{ d.bookings }}"></i><i class="o" style="height:{{ d.h_o }}%" title="Заказы: {{ d.orders }}"></i></div><small>{{ d.label }}</small></div>
+      {% endfor %}
+    </div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Записи</span><span><i style="background:var(--accent2)"></i>Заказы</span></div>
+    {% else %}
+    <div class="empty"><b>Пока нет заявок</b>Опубликуйте бота и отправьте ссылку клиентам — заявки появятся здесь.</div>
+    {% endif %}
+  </div>
+  <div class="panel-card">
+    <h2>Статистика</h2>
+    <table class="t">
+      <tr><th></th><th>Неделя</th><th>Месяц</th></tr>
+      <tr><td>Новые клиенты</td><td>{{ week.new_clients }}</td><td>{{ month.new_clients }}</td></tr>
+      <tr><td>Записи</td><td>{{ week.bookings }}</td><td>{{ month.bookings }}</td></tr>
+      <tr><td>Заказы</td><td>{{ week.orders }}</td><td>{{ month.orders }}</td></tr>
+      <tr><td>Выручка</td><td>{{ week.revenue | price }}</td><td>{{ month.revenue | price }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="panel-card">
+  <h2>Последние действия</h2>
+  {% for e in events %}
+  <div class="event">
+    <div class="ic">{{ {'client':'👤','booking':'📅','booking_cancel':'❌','order':'🛒','support':'💬','panel':'⚙️'}.get(e.kind, '•') }}</div>
+    <div>{{ e.text }}<small>{{ e.created_at | utc_dt }}</small></div>
+  </div>
+  {% else %}
+  <div class="empty"><b>Действий пока нет</b>Здесь будут новые клиенты, записи, заказы и сообщения.</div>
+  {% endfor %}
+</div>
+{% endblock %}

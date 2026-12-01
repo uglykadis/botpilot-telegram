@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ошибка {{ code }} — BotPilot</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/panel.css">
+</head>
+<body>
+<div class="authwrap"><div class="authbox" style="text-align:center">
+  <a class="logo" href="/"><i>✈</i>BotPilot</a>
+  <div class="panel-card">
+    <h1>{{ code }}</h1>
+    <p style="color:var(--muted);margin-bottom:20px">{{ detail if detail is string else 'Что-то пошло не так' }}</p>
+    <a class="btn primary" href="/app">В кабинет</a>
+  </div>
+</div></div>
+</body>
+</html>

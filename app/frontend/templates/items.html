@@ -1,0 +1,69 @@
+{% extends "panel_base.html" %}
+{% block title %}Товары и услуги{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>Товары и услуги</h1><p>Всё, что клиенты видят в каталоге и при записи</p></div></div>
+
+{% if not bots %}
+<div class="panel-card empty"><b>Сначала создайте бота</b>Каталог принадлежит боту. <a href="/app/bots" style="color:#b9a8ff">Создать бота →</a></div>
+{% else %}
+{% if bots | length > 1 %}
+<div class="tabs">{% for b in bots %}<a class="{{ 'on' if b.id == cur.id else '' }}" href="/app/items?bot={{ b.id }}">{{ b.title }}</a>{% endfor %}</div>
+{% endif %}
+
+<div class="two">
+  <div class="panel-card tscroll">
+    <h2>{{ cur.title }}: позиции ({{ items | length }})</h2>
+    {% if items %}
+    <table class="t">
+      <tr><th>Название</th><th>Тип</th><th>Цена</th><th>Медиа</th><th></th></tr>
+      {% for i in items %}
+      <tr class="{{ '' if i.is_active else 'lock' }}">
+        <td><b>{{ i.title }}</b><div style="color:var(--muted);font-size:12px">{{ cat_names.get(i.category_id, 'Без раздела') }}{% if i.duration_min %} · {{ i.duration_min }} мин{% endif %}{% if not i.is_active %} · скрыто{% endif %}</div></td>
+        <td>{{ 'Услуга' if i.kind == 'service' else 'Товар' }}</td>
+        <td>{{ i.price | price }}</td>
+        <td>{{ media_n.get(i.id, 0) }}</td>
+        <td style="text-align:right">
+          {% if can_edit %}
+          <div class="actions" style="justify-content:flex-end">
+            <a class="btn sm" href="/app/items?bot={{ cur.id }}&edit={{ i.id }}">Изменить</a>
+            <form method="post" action="/app/items/{{ i.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm" type="submit">{{ 'Скрыть' if i.is_active else 'Показать' }}</button></form>
+            <form method="post" action="/app/items/{{ i.id }}/delete" onsubmit="return confirm('Удалить позицию?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm danger" type="submit">Удалить</button></form>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="empty"><b>Каталог пуст</b>Добавьте первую услугу или товар справа.</div>
+    {% endif %}
+  </div>
+
+  {% if can_edit %}
+  <form class="panel-card f" method="post" action="/app/items/save">
+    <h2>{{ 'Изменить позицию' if editing else 'Новая позиция' }}</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="bot_id" value="{{ cur.id }}">
+    <input type="hidden" name="item_id" value="{{ editing.id if editing else 0 }}">
+    <div class="row">
+      <label>Тип
+        <select name="kind"><option value="service" {{ 'selected' if not editing or editing.kind == 'service' else '' }}>Услуга (запись)</option><option value="product" {{ 'selected' if editing and editing.kind == 'product' else '' }}>Товар (заказ)</option></select>
+      </label>
+      <label>Раздел
+        <select name="category_id"><option value="0">Без раздела</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if editing and editing.category_id == c.id else '' }}>{{ c.title }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <label>Название<input name="title" required minlength="2" maxlength="160" value="{{ editing.title if editing else '' }}"></label>
+    <label>Описание<textarea name="description" maxlength="2000">{{ editing.description if editing else '' }}</textarea></label>
+    <div class="row">
+      <label>Цена, ₽<input name="price" inputmode="decimal" value="{{ editing.price | int if editing else 0 }}"></label>
+      <label>Длительность, мин (для услуг)<input name="duration_min" inputmode="numeric" value="{{ editing.duration_min or '' if editing else '' }}"></label>
+    </div>
+    <label style="display:flex;flex-direction:row;gap:10px;align-items:center"><input type="checkbox" name="is_active" value="1" {{ 'checked' if not editing or editing.is_active else '' }}> Показывать в боте</label>
+    <div class="actions"><button class="btn primary" type="submit">Сохранить</button>{% if editing %}<a class="btn" href="/app/items?bot={{ cur.id }}">Отмена</a>{% endif %}</div>
+    <small class="h">Фото и видео добавляются в разделе <a href="/app/media" style="color:#b9a8ff">«Медиа»</a>.</small>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

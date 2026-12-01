@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BotPilot — Telegram-боты для бизнеса</title>
+<meta name="description" content="Создавайте Telegram-ботов для записи клиентов, заказов и продаж без разработки.">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="#top"><i>✈</i>BotPilot</a>
+  <ul>
+    <li><a href="#examples">Примеры</a></li>
+    <li><a href="#video">Видео</a></li>
+    <li><a href="#panel">Панель</a></li>
+    <li><a href="#pricing">Тарифы</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div style="display:flex;gap:10px"><a class="btn" href="/login">Войти</a><a class="btn primary" href="#signup">Начать бесплатно</a></div>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <div class="eyebrow">Платформа для малого бизнеса</div>
+    <h1>Автоматизируй свой бизнес <span class="grad">прямо в Telegram</span></h1>
+    <p class="lead">Создавай ботов для записи клиентов, заказов и продаж без сложной разработки.</p>
+    <div class="cta">
+      <a class="btn primary" href="#signup">Начать бесплатно</a>
+      <a class="btn" href="#video">▶ Смотреть демо</a>
+    </div>
+    <p class="meta">Тариф START бесплатный · Бот запускается за несколько минут</p>
+  </div>
+  <div class="phone" aria-label="Демонстрация Telegram-бота (DEMO)">
+    <div class="screen">
+      <div class="tg-head"><div class="avatar">✂️</div><div><b>Борода · барбершоп</b><small>бот · DEMO</small></div></div>
+      <div class="chat" id="hero-chat" aria-live="off"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="eyebrow">Возможности</div>
+  <h2>Всё, чтобы клиенты записывались сами</h2>
+  <div class="grid3">
+    <div class="card reveal"><div class="ico">📅</div><h3>Онлайн-запись</h3><p>Клиент выбирает услугу и время, вы получаете уведомление. Отмена и перенос — в один клик.</p></div>
+    <div class="card reveal"><div class="ico">🛍</div><h3>Каталог с фото</h3><p>Товары и услуги с описанием, ценой и несколькими фотографиями. Видео — на тарифе BUSINESS.</p></div>
+    <div class="card reveal"><div class="ico">📊</div><h3>Клиенты и аналитика</h3><p>База клиентов, история заказов и график заявок за неделю и месяц.</p></div>
+    <div class="card reveal"><div class="ico">🎨</div><h3>Конструктор бота</h3><p>Меню, кнопки, приветствие и контакты настраиваются в браузере с живым предпросмотром.</p></div>
+    <div class="card reveal"><div class="ico">🔒</div><h3>Изоляция данных</h3><p>У каждой компании своя база клиентов, записей и медиатека. Данные не пересекаются.</p></div>
+    <div class="card reveal"><div class="ico">👥</div><h3>Команда и роли</h3><p>Владелец, менеджер и сотрудник — у каждого свои права доступа.</p></div>
+  </div>
+</div></section>
+
+<section id="examples"><div class="wrap">
+  <div class="eyebrow">Примеры ботов</div>
+  <h2>Для любого локального бизнеса</h2>
+  <p class="lead">Ниже — демонстрационные карточки каталога. Реальные фото и видео владелец загружает в разделе «Медиа».</p>
+  <div class="grid3">
+    <div class="card reveal"><div class="scene barber"><span class="tag">DEMO</span>✂️</div><h3>Барбершоп</h3><p>Стрижки, борода, уход. Запись к конкретному мастеру.</p><div class="price"><span>Стрижка</span><span>от 1 500 ₽</span></div></div>
+    <div class="card reveal"><div class="scene beauty"><span class="tag">DEMO</span>💅</div><h3>Салон красоты</h3><p>Маникюр, окрашивание, косметология. Галерея работ.</p><div class="price"><span>Маникюр</span><span>от 2 200 ₽</span></div></div>
+    <div class="card reveal"><div class="scene coffee"><span class="tag">DEMO</span>☕</div><h3>Кофейня</h3><p>Меню с фото, предзаказ к определённому времени.</p><div class="price"><span>Капучино</span><span>от 260 ₽</span></div></div>
+  </div>
+</div></section>
+
+<section id="video"><div class="wrap">
+  <div class="eyebrow">Видеообзор</div>
+  <h2>Как это выглядит в работе</h2>
+  <div class="player" role="group" aria-label="Демо-ролик (анимация интерфейса)">
+    <span class="demo-badge">DEMO · анимация интерфейса</span>
+    <div class="stage"><div class="mini" id="demo-chat"></div></div>
+    <div class="bar"><button id="demo-play" aria-label="Пауза">❚❚</button><div class="progress"><i id="demo-progress"></i></div></div>
+  </div>
+  <p class="note">Это собственная анимация интерфейса, а не записанное видео. Реальный ролик подключается через HTML5 &lt;video&gt; с постером.</p>
+</div></section>
+
+<section id="panel"><div class="wrap">
+  <div class="eyebrow">Личный кабинет</div>
+  <h2>Вся работа бизнеса — на одном экране</h2>
+  <div class="dash reveal">
+    <nav class="side" aria-label="Пример меню (DEMO)">
+      <div class="on">Главная</div><div>Мои боты</div><div>Клиенты</div><div>Записи</div><div>Товары и услуги</div><div>Медиа</div><div>Аналитика</div><div>Настройки</div><div>Подписка</div>
+    </nav>
+    <div class="main">
+      <div class="stats">
+        <div class="stat"><small>Клиенты</small><b>248</b></div>
+        <div class="stat"><small>Записи</small><b>64</b></div>
+        <div class="stat"><small>Заказы</small><b>37</b></div>
+        <div class="stat"><small>Активность бота</small><b>92%</b></div>
+      </div>
+      <div class="chart" aria-label="График заявок (DEMO)">
+        <i style="height:35%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:68%"></i><i style="height:60%"></i><i style="height:82%"></i><i style="height:74%"></i>
+      </div>
+      <p class="note">Макет с демонстрационными цифрами. В рабочей панели данные берутся из вашей базы.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="eyebrow">Тарифы</div>
+  <h2>Начните бесплатно, растите по мере роста</h2>
+  <div class="plans">
+    {% for p in plans %}
+    <div class="plan reveal{% if p.code == 'business' %} hot{% endif %}">
+      <b>{{ p.title }}</b>
+      <div class="p">{% if p.price_rub == 0 %}0 ₽{% else %}{{ "{:,}".format(p.price_rub).replace(",", " ") }} ₽{% endif %} <small>/ мес</small></div>
+      <ul>
+        <li>{{ p.max_bots }} {{ "бот" if p.max_bots == 1 else "бота" }}</li>
+        <li>Сотрудников: до {{ p.max_staff }}</li>
+        <li>Хранилище медиа: {{ p.max_media_mb }} МБ</li>
+        <li>Аналитика: {{ "расширенная" if p.analytics == "advanced" else "базовая" }}</li>
+        {% if p.gallery %}<li>Галерея фотографий</li>{% endif %}
+        {% if p.video %}<li>Видео в каталоге</li>{% endif %}
+        {% if p.multi_business %}<li>Несколько направлений бизнеса</li>{% endif %}
+        {% if p.priority_support %}<li>Приоритетная поддержка</li>{% endif %}
+      </ul>
+      <a class="btn {% if p.code == 'business' %}primary{% endif %}" href="#signup">Выбрать {{ p.title }}</a>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="note">Цены ориентировочные (DEMO). Онлайн-оплата будет подключена через официального платёжного провайдера после тестирования.</p>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:760px">
+  <div class="eyebrow">FAQ</div>
+  <h2>Частые вопросы</h2>
+  <details><summary>Нужны ли навыки программирования?</summary><p>Нет. Бот настраивается через веб-интерфейс: название, меню, услуги, цены и расписание.</p></details>
+  <details><summary>Где хранятся данные клиентов?</summary><p>В базе платформы, строго раздельно по компаниям. Токен вашего бота хранится в зашифрованном виде.</p></details>
+  <details><summary>Можно ли добавить фото и видео?</summary><p>Фото — на всех тарифах. Галерея и видео доступны на BUSINESS и PRO. Допустимые форматы: JPG, PNG, WEBP, MP4, WEBM.</p></details>
+  <details><summary>Можно ли сменить тариф?</summary><p>Да, в любой момент в разделе «Подписка».</p></details>
+</div></section>
+
+<section id="signup"><div class="wrap" style="max-width:520px">
+  <div class="eyebrow">Старт</div>
+  <h2>Создайте аккаунт</h2>
+  <form id="signup-form" class="card" style="margin-top:28px;display:grid;gap:14px" novalidate>
+    <label>Название компании<input name="company_name" required minlength="2" maxlength="120" autocomplete="organization" style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email" style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit"></label>
+    <label>Пароль (от 8 символов)<input name="password" type="password" required minlength="8" autocomplete="new-password" style="width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit"></label>
+    <button class="btn primary" type="submit">Начать бесплатно</button>
+    <p id="signup-msg" role="status" class="note" style="margin:0"></p>
+    <p class="note" style="margin:0">Уже есть аккаунт? <a href="/login" style="color:#b9a8ff">Войти</a></p>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <div><div class="logo"><i>✈</i>BotPilot</div><p style="margin-top:8px">Telegram-боты для малого бизнеса</p></div>
+  <div id="contacts">Контакты: <a href="mailto:hello@botpilot.example">hello@botpilot.example</a><br>(адрес-заглушка DEMO)<br><a href="https://tonviewer.com/UQC6Xd3nWUnMJvMmHpEx3jxF5j95uMnjDpAzGo-L8KzDkOWL" target="_blank" rel="noopener noreferrer" style="color:#b9a8ff">💎 Поддержать проект (TON)</a> · <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer" style="color:#b9a8ff">Лицензия MIT</a></div>
+</div></footer>
+
+<script src="/static/js/landing.js" defer></script>
+<script defer>
+document.getElementById("signup-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const f = e.target, msg = document.getElementById("signup-msg");
+  if (!f.reportValidity()) return;
+  msg.textContent = "Создаём аккаунт…";
+  try {
+    const r = await fetch("/api/auth/register", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({company_name: f.company_name.value, email: f.email.value, password: f.password.value})
+    });
+    if (r.ok) { msg.textContent = "Аккаунт создан. Открываем кабинет…"; window.location.href = "/app"; }
+    else { const d = await r.json().catch(function () { return {}; }); msg.textContent = typeof d.detail === "string" ? d.detail : "Проверьте введённые данные."; }
+  } catch (_) { msg.textContent = "Сервер недоступен. Попробуйте позже."; }
+});
+</script>
+</body>
+</html>

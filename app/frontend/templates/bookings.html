@@ -1,0 +1,43 @@
+{% extends "panel_base.html" %}
+{% block title %}Записи{% endblock %}
+{% block body %}
+{% macro status_form(url, current, statuses) %}
+<form class="inl" method="post" action="{{ url }}" style="flex-wrap:nowrap">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <select name="status" aria-label="Статус">{% for k, v in statuses.items() %}<option value="{{ k }}" {{ 'selected' if k == current else '' }}>{{ v }}</option>{% endfor %}</select>
+  <button class="btn sm" type="submit">OK</button>
+</form>
+{% endmacro %}
+<div class="phead"><div><h1>Записи и заказы</h1><p>Изменение статуса уведомляет клиента в Telegram</p></div></div>
+<div class="tabs"><a class="{{ 'on' if tab == 'bookings' else '' }}" href="/app/bookings">📅 Записи</a><a class="{{ 'on' if tab == 'orders' else '' }}" href="/app/bookings?tab=orders">🛒 Заказы</a></div>
+
+{% if tab == 'bookings' %}
+<div class="panel-card tscroll">
+  <h2>Предстоящие</h2>
+  {% if upcoming %}
+  <table class="t"><tr><th>№</th><th>Когда</th><th>Услуга</th><th>Клиент</th><th>Статус</th></tr>
+  {% for b, title, name, phone in upcoming %}
+  <tr><td>{{ b.id }}</td><td>{{ b.starts_at | dt }}</td><td>{{ title }}</td><td>{{ name or '—' }}<div style="color:var(--muted);font-size:12px">{{ phone }}</div></td><td>{{ status_form('/app/bookings/%d/status' % b.id, b.status, b_status) }}</td></tr>
+  {% endfor %}</table>
+  {% else %}<div class="empty"><b>Предстоящих записей нет</b>Новые записи появятся здесь и придут вам в Telegram.</div>{% endif %}
+</div>
+{% if past %}
+<div class="panel-card tscroll">
+  <h2>Прошедшие</h2>
+  <table class="t"><tr><th>№</th><th>Когда</th><th>Услуга</th><th>Клиент</th><th>Статус</th></tr>
+  {% for b, title, name, phone in past %}
+  <tr><td>{{ b.id }}</td><td>{{ b.starts_at | dt }}</td><td>{{ title }}</td><td>{{ name or '—' }}</td><td>{{ status_form('/app/bookings/%d/status' % b.id, b.status, b_status) }}</td></tr>
+  {% endfor %}</table>
+</div>
+{% endif %}
+{% else %}
+<div class="panel-card tscroll">
+  {% if orders %}
+  <table class="t"><tr><th>№</th><th>Создан</th><th>Товар</th><th>Кол-во</th><th>Сумма</th><th>Клиент</th><th>Статус</th></tr>
+  {% for o, title, name, phone in orders %}
+  <tr><td>{{ o.id }}</td><td>{{ o.created_at | utc_dt }}</td><td>{{ title }}</td><td>{{ o.quantity }}</td><td>{{ o.total | price }}</td><td>{{ name or '—' }}<div style="color:var(--muted);font-size:12px">{{ phone }}</div></td><td>{{ status_form('/app/orders/%d/status' % o.id, o.status, o_status) }}</td></tr>
+  {% endfor %}</table>
+  {% else %}<div class="empty"><b>Заказов пока нет</b>Заказы на товары из каталога будут появляться здесь.</div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

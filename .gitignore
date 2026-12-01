@@ -1,0 +1,22 @@
+# секреты и локальные данные
+.env
+*.db
+*.sqlite3
+app/media/*
+!app/media/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

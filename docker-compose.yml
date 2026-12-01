@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: botpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD}
+      POSTGRES_DB: botpilot
+    volumes: [pgdata:/var/lib/postgresql/data]
+  web:
+    build: .
+    env_file: .env
+    environment:
+      BOTPILOT_ENV: prod
+      DATABASE_URL: postgresql+asyncpg://botpilot:${POSTGRES_PASSWORD}@db:5432/botpilot
+    depends_on: [db]
+    ports: ["8000:8000"]
+    volumes: [media:/srv/app/media]
+volumes:
+  pgdata:
+  media:
